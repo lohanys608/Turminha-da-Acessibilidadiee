@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Jogo de Verbos em Libras - UFRA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header responsivo */
+        header {
+            background-color: #1b5e20;
+            color: white;
+            padding: 15px 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .logo-ufra {
+            width: 60px;
+            height: 60px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: bold;
+            color: #1b5e20;
+            border: 3px solid #ffd700;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .titulo-container {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5em;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitulo {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* Container principal */
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 15px auto;
+            padding: 0 10px;
+            width: 100%;
+        }
+
+        /* Área do jogo */
+        .jogo {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 25px 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            border: 3px solid #ffd700;
+        }
+
+        /* Progresso responsivo */
+        .progresso {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 50px;
+        }
+
+        .contador {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #1b5e20;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .barra-progresso {
+            width: 100%;
+            max-width: 300px;
+            height: 15px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid white;
+        }
+
+        .progresso-atual {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ffb300);
+            transition: width 0.3s ease;
+        }
+
+        /* Frase responsiva com espaço para palavra */
+        .frase-container {
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .frase {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 25px;
+            border-radius: 60px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            border: 4px solid #ffd700;
+            color: #1b5e20;
+            font-weight: bold;
+            width: 100%;
+            word-break: break-word;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+            min-height: 120px;
+        }
+
+        .palavra-espaco {
+            min-width: 120px;
+            padding: 10px 20px;
+            background: white;
+            border: 3px dashed #1b5e20;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            color: #1b5e20;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .palavra-espaco.preenchida {
+            border: 3px solid #4caf50;
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        /* Opções de resposta como cartões clicáveis */
+        .opcoes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .botao {
+            font-size: 1.4em;
+            padding: 18px 8px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            width: 100%;
+            min-height: 70px;
+            word-break: break-word;
+            border: 2px solid white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .botao:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+        }
+
+        .botao:active {
+            transform: translateY(0);
+        }
+
+        .botao.usado {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            pointer-events: none;
+            background: linear-gradient(135deg, #b0bec5 0%, #90a4ae 100%);
+        }
+
+        /* Feedback */
+        .feedback {
+            margin: 20px 0;
+            font-size: 2em;
+            font-weight: bold;
+            min-height: 80px;
+            padding: 20px;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.95);
+            border: 3px solid #ffd700;
+        }
+
+        .feedback.correto {
+            color: #2e7d32;
+            background: #e8f5e8;
+            animation: pulse 0.5s;
+        }
+
+        .feedback.incorreto {
+            color: #c62828;
+            background: #ffebee;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Área de Libras */
+        .libras {
+            margin-top: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+            border-radius: 40px;
+            font-size: 1.3em;
+            color: #0d47a1;
+            border: 4px solid #ffd700;
+            font-weight: bold;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .icone-libras {
+            font-size: 3em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* Seção do Personagem - modificada para estilo similar ao primeiro código */
+        .personagem-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 25px 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            margin-top: 20px;
+            border: 3px solid #ffd700;
+        }
+
+        .personagem-titulo {
+            text-align: center;
+            color: #1b5e20;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 rgba(255,215,0,0.3);
+        }
+
+        /* Grid de cards similar ao primeiro código */
+        .mascote-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .mascote-card {
+            background-color: var(--branco);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            background: white;
+            border: 2px solid #ffd700;
+        }
+
+        .mascote-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .mascote-img {
+            height: 250px;
+            background-size: cover;
+            background-position: center;
+            background-color: #f0f0f0;
+            position: relative;
+            border-bottom: 3px solid #ffd700;
+        }
+
+        .mascote-content {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .mascote-content h3 {
+            margin-bottom: 10px;
+            color: #1b5e20;
+            font-size: 1.3em;
+        }
+
+        .mascote-content p {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+        }
+
+        .mascote-tag {
+            display: inline-block;
+            padding: 5px 15px;
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            color: white;
+            border-radius: 25px;
+            font-size: 0.9em;
+            font-weight: bold;
+            border: 2px solid #ffd700;
+        }
+
+        /* Lista de membros */
+        .membros-lista {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0 15px;
+        }
+
+        .membro-tag {
+            background: #1b5e20;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 1em;
+            font-weight: bold;
+            border: 2px solid #ffd700;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .membro-tag:hover {
+            transform: scale(1.05);
+        }
+
+        .membro-tag span {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+
+        .nome-docente {
+            font-size: 1.5em;
+            color: #1b5e20;
+            text-align: center;
+            margin: 20px 0 10px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+            border-radius: 60px;
+            border: 4px solid #ffd700;
+            font-weight: bold;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Botão reiniciar */
+        .btn-reiniciar {
+            background: linear-gradient(135deg, #ffd700, #ffb300);
+            color: #1b5e20;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 350px;
+            border: 3px solid white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-reiniciar:hover {
+            background: linear-gradient(135deg, #ffb300, #ffa000);
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px 15px;
+            background: #0a2f0a;
+            color: white;
+            margin-top: auto;
+            font-size: 1.1em;
+            border-top: 3px solid #ffd700;
+        }
+
+        .footer-logo {
+            font-size: 1.5em;
+            vertical-align: middle;
+        }
+
+        /* Emoji de abraço */
+        .abraco {
+            text-align: center;
+            font-size: 2.5em;
+            margin: 15px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .instrucao {
+            color: #666;
+            font-size: 0.9em;
+            text-align: center;
+            margin: 10px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <div class="logo-ufra">
+            UFRA
+        </div>
+        <div class="titulo-container">
+            <h1>Jogo de Verbos em Libras</h1>
+            <div class="subtitulo">Aprendendo de forma divertida • 20 atividades</div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="jogo">
+        <div class="progresso">
+            <span class="contador" id="contador">Atividade 1 de 20</span>
+            <div class="barra-progresso">
+                <div class="progresso-atual" id="barra-progresso" style="width: 5%"></div>
+            </div>
+        </div>
+
+        <div class="frase-container">
+            <div class="frase" id="frase">
+                <!-- O conteúdo será preenchido dinamicamente -->
+            </div>
+        </div>
+
+        <div class="opcoes" id="opcoes"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="libras" id="libras">
+            <span class="icone-libras">🤟</span>
+            Sinal de IR em Libras
+        </div>
+
+        <button class="btn-reiniciar" onclick="reiniciarJogo()">↺ Reiniciar Jogo</button>
+    </div>
+
+    <!-- Seção do Personagem - modificada com cards de imagem -->
+    <div class="personagem-section">
+        <div class="personagem-titulo">🌟 Conheça Nossa Equipe UFRA 🌟</div>
+        
+        <!-- Grid de cards similar ao primeiro código -->
+        <div class="mascote-grid">
+            
+            <!-- Card 2 - Orientadora -->
+            <div class="mascote-card">
+                <div class="mascote-img" style="background-image: url('imagens/pamela.png')"></div>
+                <div class="mascote-content">
+                    <h3>Dra. Pâmela Matos</h3>
+                    <p>Orientadora do projeto, dedicada ao ensino de Libras.</p>
+                    <span class="mascote-tag">👩‍🏫 Orientadora</span>
+                </div>
+            </div>
+            
+            <!-- Card 3 - Equipe 1 -->
+            <div class="mascote-card">
+                <div class="mascote-img" style="background-image: url('imagens/thais.jpg');" onclick="alert('Thais Freitas - Membro da equipe')"></div>
+                <div class="mascote-content">
+                    <h3>Thais Freitas</h3>
+                    <p>Membro dedicado ao desenvolvimento do jogo educativo.</p>
+                    <span class="mascote-tag"> Equipe</span>
+                </div>
+            </div>
+            
+            <!-- Card 4 - Equipe 2 -->
+            <div class="mascote-card">
+                <div class="mascote-img" style="background-image: url('imagens/felipe.jpg');" onclick="alert('Felipe Lima - Membro da equipe')"></div>
+                <div class="mascote-content">
+                    <h3>Felipe Lima</h3>
+                    <p>Colaborador no conteúdo e atividades em Libras.</p>
+                    <span class="mascote-tag"> Equipe</span>
+                </div>
+            </div>
+            
+            <!-- Card 5 - Equipe 3 -->
+            <div class="mascote-card">
+                <div class="mascote-img" style="background-image: url('imagens/lohany.jpg');" onclick="alert('Lohany Silva - Membro da equipe')"></div>
+                <div class="mascote-content">
+                    <h3>Lohany Silva</h3>
+                    <p>Responsável pela integração e testes do jogo.</p>
+                    <span class="mascote-tag"> Equipe</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de membros em tags (mantida para consistência) -->
+        <div class="membros-lista">
+            <div class="membro-tag"><span>👩‍🏫</span> Dra. Pâmela Matos</div>
+            <div class="membro-tag"><span>👩</span> Thais Freitas</div>
+            <div class="membro-tag"><span>👨</span> Felipe Lima</div>
+            <div class="membro-tag"><span>👩</span> Lohany Silva</div>
+        </div>
+
+        <div class="abraco">
+            🤟 💚 🤟
+        </div>
+
+        <div class="nome-docente">
+            💚 Orientadora: Dra. Pâmela Matos 💚
+        </div>
+        
+        <p class="instrucao">
+            Clique nas imagens para conhecer nossa equipe! Clique nas palavras para preencher o espaço na frase!
+        </p>
+    </div>
+</div>
+
+<footer>
+    <span class="footer-logo">🌳</span> UFRA • Licenciatura em Letras-Libras • 2026 <span class="footer-logo">🤟</span>
+</footer>
+
+<script>
+// Atividades com verbos
+const atividades = [
+    {
+        frase: "EU ____ PARA ESCOLA 🏫",
+        correta: "IR",
+        opcoes: ["IR", "PULAR", "DORMIR", "CANTAR"],
+        libras: "IR - Mão em movimento para frente"
+    },
+    {
+        frase: "EU ____ DE CASA 🏠",
+        correta: "VIR",
+        opcoes: ["VIR", "CORRER", "SALTAR", "DESENHAR"],
+        libras: "VIR - Mão em movimento para trás"
+    },
+    {
+        frase: "EU ____ BOLO 🎂",
+        correta: "COMER",
+        opcoes: ["COMER", "VOAR", "NADAR", "GRITAR"],
+        libras: "COMER - Mão em C próximo à boca"
+    },
+    {
+        frase: "EU ____ Suco 🧃",
+        correta: "BEBER",
+        opcoes: ["BEBER", "DANÇAR", "CHORAR", "RIR"],
+        libras: "BEBER - Mão simulando copo"
+    },
+    {
+        frase: "EU ____ No escritório 💼",
+        correta: "TRABALHAR",
+        opcoes: ["TRABALHAR", "BRINCAR", "PINTAR", "SONHAR"],
+        libras: "TRABALHAR - Mãos simulando batida"
+    },
+    {
+        frase: "EU ____ Na escola 📚",
+        correta: "ESTUDAR",
+        opcoes: ["ESTUDAR", "PULAR", "CORRER", "DORMIR"],
+        libras: "ESTUDAR - Mão na testa"
+    },
+    {
+        frase: "EU ____ História 📖",
+        correta: "LER",
+        opcoes: ["LER", "CANTAR", "NADAR", "VOAR"],
+        libras: "LER - Mãos como livro"
+    },
+    {
+        frase: "EU ____ Música 🎵",
+        correta: "OUVIR",
+        opcoes: ["OUVIR", "SALTAR", "COMER", "BEBER"],
+        libras: "OUVIR - Mão na orelha"
+    },
+    {
+        frase: "EU ____ Desenho 🎨",
+        correta: "PINTAR",
+        opcoes: ["PINTAR", "CORRER", "DORMIR", "GRITAR"],
+        libras: "PINTAR - Mão simulando pincel"
+    },
+    {
+        frase: "EU ____ Bola ⚽",
+        correta: "JOGAR",
+        opcoes: ["JOGAR", "COMER", "BEBER", "LER"],
+        libras: "JOGAR - Mãos simulando arremesso"
+    },
+    {
+        frase: "EU ____ Na cadeira 🪑",
+        correta: "SENTAR",
+        opcoes: ["SENTAR", "PULAR", "CORRER", "DANÇAR"],
+        libras: "SENTAR - Mãos para baixo"
+    },
+    {
+        frase: "EU ____ De noite 🌙",
+        correta: "DORMIR",
+        opcoes: ["DORMIR", "CANTAR", "PINTAR", "JOGAR"],
+        libras: "DORMIR - Mão no rosto"
+    },
+    {
+        frase: "EU ____ Água 💧",
+        correta: "BEBER",
+        opcoes: ["BEBER", "PULAR", "SALTAR", "VOAR"],
+        libras: "BEBER - Mão levando à boca"
+    },
+    {
+        frase: "EU ____ Presente 🎁",
+        correta: "ABRIR",
+        opcoes: ["ABRIR", "FECHAR", "DORMIR", "COMER"],
+        libras: "ABRIR - Mãos se abrindo"
+    },
+    {
+        frase: "EU ____ Porta 🚪",
+        correta: "ABRIR",
+        opcoes: ["ABRIR", "FECHAR", "PULAR", "CORRER"],
+        libras: "ABRIR - Mão girando maçaneta"
+    },
+    {
+        frase: "EU ____ Janela ",
+        correta: "ABRIR",
+        opcoes: ["ABRIR", "FECHAR", "DORMIR", "CANTAR"],
+        libras: "ABRIR - Mãos empurrando"
+    },
+    {
+        frase: "EU ____ Amigo 🤝",
+        correta: "AJUDAR",
+        opcoes: ["AJUDAR", "PULAR", "CORRER", "DORMIR"],
+        libras: "AJUDAR - Mãos que se encontram"
+    },
+    {
+        frase: "EU ____ Pipa 🪁",
+        correta: "SOLTAR",
+        opcoes: ["SOLTAR", "PEGAR", "COMER", "BEBER"],
+        libras: "SOLTAR - Mão abrindo"
+    },
+    {
+        frase: "EU ____ Bicicleta 🚲",
+        correta: "PEDALAR",
+        opcoes: ["PEDALAR", "DORMIR", "CANTAR", "LER"],
+        libras: "PEDALAR - Pés em movimento"
+    },
+    {
+        frase: "EU ____ Alegre 😊",
+        correta: "SORRIR",
+        opcoes: ["SORRIR", "CHORAR", "GRITAR", "DORMIR"],
+        libras: "SORRIR - Dedos indicando sorriso"
+    }
+];
+
+// Função para embaralhar array
+function embaralharArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+let indice = 0;
+let totalAtividades = atividades.length;
+let palavraSelecionada = null;
+let feedbackTimeout = null;
+
+function carregarJogo() {
+    // Limpar timeout anterior se existir
+    if (feedbackTimeout) {
+        clearTimeout(feedbackTimeout);
+    }
+
+    const fraseDiv = document.getElementById("frase");
+    const fraseOriginal = atividades[indice].frase;
+    
+    // Dividir a frase em partes
+    const partes = fraseOriginal.split("____");
+    
+    // Montar a frase com o espaço para palavra
+    fraseDiv.innerHTML = '';
+    
+    // Adicionar primeira parte
+    if (partes[0]) {
+        const span1 = document.createElement('span');
+        span1.textContent = partes[0];
+        fraseDiv.appendChild(span1);
+    }
+    
+    // Adicionar espaço para palavra
+    const espacoPalavra = document.createElement('span');
+    espacoPalavra.className = 'palavra-espaco';
+    espacoPalavra.id = 'palavra-espaco';
+    espacoPalavra.textContent = '_____';
+    fraseDiv.appendChild(espacoPalavra);
+    
+    // Adicionar segunda parte
+    if (partes[1]) {
+        const span2 = document.createElement('span');
+        span2.textContent = partes[1];
+        fraseDiv.appendChild(span2);
+    }
+
+    document.getElementById("feedback").innerHTML = "";
+    document.getElementById("feedback").className = "feedback";
+    
+    const librasDiv = document.getElementById("libras");
+    librasDiv.innerHTML = `<span class="icone-libras">🤟</span>${atividades[indice].libras}`;
+
+    const opcoesDiv = document.getElementById("opcoes");
+    opcoesDiv.innerHTML = "";
+
+    // Embaralhar as opções antes de exibir
+    const opcoesEmbaralhadas = embaralharArray([...atividades[indice].opcoes]);
+
+    opcoesEmbaralhadas.forEach(opcao => {
+        const botao = document.createElement("button");
+        botao.className = "botao";
+        botao.innerText = opcao;
+        botao.onclick = () => selecionarPalavra(opcao, botao);
+        opcoesDiv.appendChild(botao);
+    });
+
+    // Atualizar contador e barra de progresso
+    document.getElementById("contador").innerText = `Atividade ${indice + 1} de ${totalAtividades}`;
+    const progresso = ((indice + 1) / totalAtividades) * 100;
+    document.getElementById("barra-progresso").style.width = `${progresso}%`;
+    
+    palavraSelecionada = null;
+}
+
+function selecionarPalavra(palavra, botao) {
+    // Se já tem uma palavra selecionada, desmarcar
+    if (palavraSelecionada) {
+        palavraSelecionada.botao.classList.remove('usado');
+    }
+    
+    // Marcar novo botão como usado
+    botao.classList.add('usado');
+    palavraSelecionada = {
+        palavra: palavra,
+        botao: botao
+    };
+    
+    // Colocar a palavra no espaço
+    const espacoPalavra = document.getElementById('palavra-espaco');
+    espacoPalavra.textContent = palavra;
+    espacoPalavra.classList.add('preenchida');
+    
+    // Verificar resposta
+    verificarResposta(palavra);
+}
+
+function verificarResposta(resposta) {
+    const feedback = document.getElementById("feedback");
+    const botoes = document.querySelectorAll('.botao');
+
+    if (resposta === atividades[indice].correta) {
+        feedback.className = "feedback correto";
+        feedback.innerHTML = "😊 MUITO BEM! ✓ ACERTOU! 🎉";
+
+        feedbackTimeout = setTimeout(() => {
+            if (indice < totalAtividades - 1) {
+                indice++;
+                carregarJogo();
+            } else {
+                feedback.className = "feedback correto";
+                feedback.innerHTML = "🎉 PARABÉNS! VOCÊ COMPLETOU TUDO! 🎉";
+                feedbackTimeout = setTimeout(() => {
+                    reiniciarJogo();
+                }, 3000);
+            }
+        }, 1500);
+    } else {
+        feedback.className = "feedback incorreto";
+        feedback.innerHTML = "😕 TENTE NOVAMENTE! NÃO É ESSE VERBO.";
+        
+        // Não desabilitar os botões, apenas marcar que errou
+        // O botão já está marcado como usado, então não pode ser clicado novamente
+    }
+}
+
+function reiniciarJogo() {
+    indice = 0;
+    carregarJogo();
+}
+
+// Carregar primeira atividade
+carregarJogo();
+</script>
+
+</body>
+</html>
